@@ -9,6 +9,32 @@
 
 ---
 
+## 🎥 Framework Overview
+<p align="center">
+  <!-- جایگزین کردن این لینک با GIF واقعی از معماری یا Grad-CAM پروژه شما بسیار توصیه می‌شود -->
+  <img src="https://raw.githubusercontent.com/Aliyar4061/MultieyenetV3/main/assets/architecture_overview.gif" alt="MultiEyeNet Architecture Workflow" width="800">
+  <br>
+  <em>Figure 1: Parallel two-modality pipeline featuring three-stage leakage mitigation, backbone-diverse ensembles, and post-hoc calibration.</em>
+</p>
+
+---
+
+## 📝 Abstract
+
+**Background:** Automated ophthalmic screening requires auditing far beyond single-split internal accuracy. We present a parallel two-modality benchmarking framework evaluated independently across separate five-class anterior-segment ($N=2,297$) and four-class retinal fundus ($N=4,215$) cohorts without joint multimodal fusion.
+
+**Methods:** Following three-stage deduplication (exact MD5, perceptual hashing, and frozen ResNet-50 embedding clustering) and cluster-disjoint splitting, eleven convolutional and Vision Transformer configurations derived from five backbone families (DenseNet-121, EfficientNet-B2, ResNet-50, ViT-Base/16, and Swin-Tiny) were trained with architecture-specific learning rates. Validation-ranked Top-3 ensembles underwent deterministic five-view test-time augmentation (5x TTA), six-paradigm probability fusion, post-hoc Temperature Scaling (TS), five-seed and five-fold evaluations, a 140-run deconfounded SE/GCN factorial ablation, 11-shift pixel-space corruption retraining, Grad-CAM/t-SNE auditing, FP32 GPU/CPU latency profiling, and zero-shot external validation across three independent cohorts.
+
+### 🔑 Key Findings
+- **Internal Benchmarks:** Under per-family learning rates, ViT-Base/16 matched leading CNNs (97.03% anterior; 94.04% fundus). Top-3 SLSQP ensembles achieved 97.03% accuracy (Macro-AUC 0.9960; 5-fold pooled 96.91%) on anterior and 94.67% (Macro-AUC 0.9934; 5-fold pooled 94.38%) on fundus images.
+- **Ablation & Calibration:** Across 160 five-seed paired tests, SE and GCN modules yielded zero FDR-significant global gains (all FDR $p=1.0000$). Post-hoc Temperature Scaling drove the primary reliability gain, lowering SLSQP ECE from 0.0891 to 0.0187 (anterior) and 0.0843 to 0.0258 (fundus; both FDR $p=0.0270$).
+- **Corruption Retraining:** Pixel-space $[0,1]$ corruption retraining restored severe 56 px downsampling accuracy from 83.09% to 95.85% (anterior) and 62.38% to 93.57% (fundus; both FDR $p<0.0001$).
+- **Clinical Barriers:** Residual false-negative rates persisted for Conjunctivitis (10.91%), Uveitis (5.88%), and Glaucoma (9.46%, reduced to 7.43% via monotonic cost-sensitive overriding). Zero-shot external audits exposed severe source confounding (ODIR-5K) and absent-class spillover (75.3% on RFMiD).
+
+---
+
+
+
 ## 📝 Abstract
 
 **Background:** Automated ophthalmic screening requires auditing far beyond single-split internal accuracy. We present a parallel two-modality benchmarking framework evaluated independently across separate five-class anterior-segment ($N=2,297$) and four-class retinal fundus ($N=4,215$) cohorts without joint multimodal fusion.
