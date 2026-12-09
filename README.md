@@ -1,3 +1,4 @@
+```markdown
 # 👁️ MultiEyeNet: Backbone-Diverse Deep Learning Ensembles for Ocular Disease Classification
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
@@ -6,6 +7,37 @@
 ![Status](https://img.shields.io/badge/Status-Research_Baseline-orange.svg)
 
 > A rigorous parallel two-modality benchmarking and auditing framework across anterior-segment and retinal fundus imaging, emphasizing fair cross-family optimization, probabilistic calibration, deconfounded ablation, external generalization, and corruption robustness.
+
+---
+
+## 🧠 System Architecture
+
+```mermaid
+graph TD
+    A[📥 Raw Ocular Images] --> B{🛡️ 3-Stage Leakage Mitigation}
+    B -->|MD5 + pHash + ResNet-50 Clustering| C[Cluster-Disjoint Split]
+    C --> D[Anterior-Segment Pipeline<br>5 Classes]
+    C --> E[Retinal Fundus Pipeline<br>4 Classes]
+    
+    D --> F[11 Backbone Configurations<br>DenseNet, EfficientNet, ResNet, ViT, Swin]
+    E --> F
+    
+    F --> G[🔀 6-Paradigm Probability Fusion]
+    G --> H[🌡️ Post-hoc Temperature Scaling]
+    H --> I[📊 5x TTA & 5-Fold OOF Evaluation]
+    
+    I --> J((🔍 Grad-CAM / t-SNE Auditing))
+    I --> K((🛡️ 11-Shift Corruption Robustness))
+    I --> L((🌍 Zero-Shot External Validation))
+    
+    style A fill:#f9f9f9,stroke:#333,stroke-width:2px
+    style B fill:#e1f5fe,stroke:#03a9f4,stroke-width:2px
+    style G fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    style H fill:#e8f5e9,stroke:#4caf50,stroke-width:2px
+    style J fill:#fce4ec,stroke:#e91e63,stroke-width:2px
+    style K fill:#fce4ec,stroke:#e91e63,stroke-width:2px
+    style L fill:#fce4ec,stroke:#e91e63,stroke-width:2px
+```
 
 ---
 
@@ -32,6 +64,32 @@
 - ✅ **Constructive 11-Shift Robustness:** Float32 $[0,1]$ pixel-space noise, blur, brightness, and resolution stress tests evaluated pre- and post-corruption retraining.
 - ✅ **Triple-Cohort Zero-Shot External Validation:** Audited on external anterior ($N=185$), bilaterally patient-isolated ODIR-5K ($N=3,069$), and independent 3-camera RFMiD ($N=1,068$) under both Full-Class and Masked 2-Class protocols.
 - ✅ **Paired Statistical Rigor & Latency Profiling:** McNemar's test with $(b,c)$ and OR, 2,000-permutation Macro-OvR AUC, paired $\Delta\text{ECE}$ bootstrap, BH-FDR correction, monotonic cost-sensitive overrides, and FP32 GPU vs. CPU latency benchmarks.
+
+---
+
+## 📂 Repository Contents
+
+### Executable Notebooks (Colab & Jupyter Ready)
+
+| Modality | Notebook | Scope & Experiments Covered | Quick Launch |
+| :--- | :--- | :--- | :---: |
+| **Anterior** | `Anterior Phase 1.ipynb` | 3-stage dedup, 11 models, 6-fusion + TS, external ($N=185$), 11-shift retraining, 5-seed, Grad-CAM/t-SNE & latency | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](#) |
+| **Anterior** | `Anterior Phase 2.ipynb` | 5-seed deconfounded 7-cell SE/GCN factorial ablation (DenseNet-121 & EfficientNet-B2; 70 runs) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](#) |
+| **Anterior** | `Anterior Phase 3.ipynb` | Cluster-disjoint 5-fold cross-validation across 2,067 clusters ($N=2,297$) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](#) |
+| **Fundus** | `Fundus Phase 1.ipynb` | 3-stage dedup, 11 models, 6-fusion + TS, ODIR-5K + RFMiD, 11-shift retraining, 5-seed, Grad-CAM/t-SNE & latency | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](#) |
+| **Fundus** | `Fundus Phase 2.ipynb` | 5-seed deconfounded 7-cell SE/GCN factorial ablation (DenseNet-121 & ResNet-50; 70 runs) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](#) |
+| **Fundus** | `Fundus Phase 3.ipynb` | Cluster-disjoint 5-fold cross-validation across 3,889 clusters ($N=4,215$) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](#) |
+
+### Archived JSON Metadata & Split/Ablation Outputs
+
+| Archive File | Contents |
+| :--- | :--- |
+| `Json Files- Anterior Phase 2.zip` | Archived configuration, split indices, and 5-seed factorial ablation JSON results for Anterior Phase 2 |
+| `Json-Files- Fundus Phase 1.zip` | Archived primary benchmark configuration, split indices, deduplication/audit metadata, and Phase 1 JSON outputs for Fundus |
+| `Json-Files- Fundus Phase 2.zip` | Archived configuration and 5-seed factorial ablation JSON results for Fundus Phase 2 |
+| `Json-Files- Fundus Phase 3.rar` | Archived cluster-disjoint 5-fold cross-validation split indices and JSON metrics for Fundus Phase 3 |
+
+> **Reproducibility Note:** Large binary model checkpoints (`.pth`/`.pt`) are omitted due to GitHub file-size limits. All six notebooks are fully self-contained and deterministic (fixed seeds `[42, 123, 456, 789, 2024]`), automatically downloading public datasets via `kagglehub` and reconstructing exact cluster-disjoint splits and deduplication logs whenever not pre-loaded.
 
 ---
 
@@ -129,24 +187,32 @@ All experiments are implemented in PyTorch using `timm` pretrained backbones and
 
 ## 🔧 Installation & Usage
 
-### 1. Clone and Install Dependencies
+### Option 1: Run Directly in Google Colab (Recommended)
+1. Click any **Open in Colab** badge in the *Repository Contents* table above (ensure a T4 GPU runtime is selected).
+2. Run the dependency installation and setup cell at the top of the notebook:
+   ```python
+   !pip install -q timm albumentations thop opencv-python-headless kagglehub imagehash
+   !git clone https://github.com/Aliyar4061/MultieyenetV3.git
+   %cd MultieyenetV3
+   ```
+3. Execute the main pipeline cell. Google Drive is mounted automatically for epoch-level auto-resume, and all public Kaggle datasets are fetched automatically via `kagglehub`.
+
+### Option 2: Run Locally with Jupyter
 ```bash
 git clone https://github.com/Aliyar4061/MultieyenetV3.git
 cd MultieyenetV3
-pip install torch torchvision timm albumentations thop opencv-python-headless kagglehub imagehash scikit-learn scipy numpy pandas matplotlib seaborn tqdm pillow
+pip install torch torchvision timm albumentations thop opencv-python-headless kagglehub imagehash scikit-learn scipy numpy pandas matplotlib seaborn tqdm pillow jupyter
+jupyter notebook
+```
+Open and run the notebooks in sequence for each modality (Phase 1 $\to$ Phase 2 $\to$ Phase 3).
 
-!pip install -q timm albumentations thop opencv-python-headless kagglehub imagehash
 
-# Anterior-Segment Pipeline (5 Classes)
-python anterior_phase1_pass1.py    # Primary 11 models, 6-fusion+TS, external, 11-shift retraining, 5-seed, XAI & latency
-python anterior_phase2_pass2.py    # 5-seed deconfounded 7-cell SE/GCN factorial ablation (70 runs)
-python anterior_phase3_pass3.py    # Cluster-disjoint 5-fold cross-validation (2,067 clusters)
 
-# Retinal Fundus Pipeline (4 Classes)
-python fundus_phase1_pass1.py      # Primary 11 models, 6-fusion+TS, ODIR-5K+RFMiD, 11-shift retraining, 5-seed, XAI & latency
-python fundus_phase2_pass2.py      # 5-seed deconfounded 7-cell SE/GCN factorial ablation (70 runs)
-python fundus_phase3_pass3.py      # Cluster-disjoint 5-fold cross-validation (3,889 clusters)
+## 📚 Citation & License
 
+If you find this benchmark useful in your research, please cite:
+
+```bibtex
 @article{multieyenet2026,
   title   = {Backbone-Diverse Deep Learning Ensembles for Ocular Disease Classification: Parallel Two-Modality Benchmarking, Calibration, and Robustness Auditing},
   author  = {A. Z. Abdian},
@@ -154,3 +220,7 @@ python fundus_phase3_pass3.py      # Cluster-disjoint 5-fold cross-validation (3
   year    = {2026},
   url     = {https://github.com/Aliyar4061/MultieyenetV3}
 }
+```
+
+This repository is released under the [MIT License](LICENSE). Public datasets remain subject to their respective original licenses.
+```
