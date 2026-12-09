@@ -203,7 +203,7 @@ If you find this benchmark useful in your research, please cite:
 ```bibtex
 @article{multieyenet2026,
   title   = {Backbone-Diverse Deep Learning Ensembles for Ocular Disease Classification: Parallel Two-Modality Benchmarking, Calibration, and Robustness Auditing},
-  author  = {A. Z. Abdian},
+  author  = {A. Z. Abdian, Z. Rahmati},
   journal = {Scientific Reports},
   year    = {2026},
   url     = {https://github.com/Aliyar4061/MultieyenetV3}
