@@ -130,3 +130,27 @@ All experiments are implemented in PyTorch using `timm` pretrained backbones and
 ## 🔧 Installation & Usage
 
 ### 1. Clone and Install Dependencies
+```bash
+git clone https://github.com/Aliyar4061/MultieyenetV3.git
+cd MultieyenetV3
+pip install torch torchvision timm albumentations thop opencv-python-headless kagglehub imagehash scikit-learn scipy numpy pandas matplotlib seaborn tqdm pillow
+
+!pip install -q timm albumentations thop opencv-python-headless kagglehub imagehash
+
+# Anterior-Segment Pipeline (5 Classes)
+python anterior_phase1_pass1.py    # Primary 11 models, 6-fusion+TS, external, 11-shift retraining, 5-seed, XAI & latency
+python anterior_phase2_pass2.py    # 5-seed deconfounded 7-cell SE/GCN factorial ablation (70 runs)
+python anterior_phase3_pass3.py    # Cluster-disjoint 5-fold cross-validation (2,067 clusters)
+
+# Retinal Fundus Pipeline (4 Classes)
+python fundus_phase1_pass1.py      # Primary 11 models, 6-fusion+TS, ODIR-5K+RFMiD, 11-shift retraining, 5-seed, XAI & latency
+python fundus_phase2_pass2.py      # 5-seed deconfounded 7-cell SE/GCN factorial ablation (70 runs)
+python fundus_phase3_pass3.py      # Cluster-disjoint 5-fold cross-validation (3,889 clusters)
+
+@article{multieyenet2026,
+  title   = {Backbone-Diverse Deep Learning Ensembles for Ocular Disease Classification: Parallel Two-Modality Benchmarking, Calibration, and Robustness Auditing},
+  author  = {A. Z. Abdian},
+  journal = {Scientific Reports},
+  year    = {2026},
+  url     = {https://github.com/Aliyar4061/MultieyenetV3}
+}
